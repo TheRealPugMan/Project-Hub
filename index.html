@@ -105,7 +105,13 @@ authForm.addEventListener("submit", async (event) => {
 
   try {
     const result = isSignup
-      ? await db.auth.signUp({email, password})
+      ? await db.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: "https://therealpugman.github.io/Project-Hub/"
+  }
+})
       : await db.auth.signInWithPassword({email, password});
 
     if (result.error) throw result.error;
