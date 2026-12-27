@@ -151,8 +151,10 @@ document.querySelectorAll("nav button[data-page]").forEach(button => {
 });
 
 db.auth.onAuthStateChange((_event, session) => {
-  if (session) showApp();
-  else {
+  if (session) {
+    document.getElementById("auth").classList.add("hidden");
+    document.getElementById("app").classList.remove("hidden");
+  } else {
     document.getElementById("app").classList.add("hidden");
     document.getElementById("auth").classList.remove("hidden");
   }
