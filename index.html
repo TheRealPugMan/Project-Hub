@@ -1,1 +1,281 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Hub</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #101014;
+      color: #f3f0f8;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    aside {
+      width: 245px;
+      background: #17151e;
+      border-right: 1px solid #30283d;
+      padding: 28px 18px;
+      min-height: 100vh;
+    }
+
+    .logo {
+      color: #b78aff;
+      font-size: 25px;
+      font-weight: bold;
+      margin-bottom: 38px;
+    }
+
+    .nav-label {
+      color: #898392;
+      font-size: 11px;
+      letter-spacing: 2px;
+      margin: 25px 10px 12px;
+    }
+
+    nav button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #c5bfce;
+      border: 0;
+      padding: 13px;
+      margin: 4px 0;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    nav button:hover,
+    nav button.active {
+      background: #30223f;
+      color: #c69aff;
+    }
+
+    main {
+      flex: 1;
+      padding: 45px;
+      min-width: 0;
+    }
+
+    .top {
+      margin-bottom: 35px;
+    }
+
+    .top h1 {
+      font-size: 30px;
+      margin-bottom: 10px;
+    }
+
+    .top p {
+      color: #96909f;
+    }
+
+    .purple {
+      color: #bb8aff;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 18px;
+      margin-top: 25px;
+    }
+
+    .card {
+      background: #1b1922;
+      border: 1px solid #30283d;
+      border-radius: 13px;
+      padding: 24px;
+      min-height: 145px;
+    }
+
+    .card h3 {
+      margin-bottom: 12px;
+      color: #d5b8ff;
+    }
+
+    .card p {
+      color: #a49dac;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .welcome {
+      background: linear-gradient(120deg, #302044, #1b1922);
+      border: 1px solid #49335e;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 30px;
+    }
+
+    .welcome h2 {
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        flex-direction: column;
+      }
+
+      aside {
+        width: 100%;
+        min-height: auto;
+      }
+
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+      }
+
+      nav button {
+        width: auto;
+      }
+
+      main {
+        padding: 24px 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <aside>
+    <div class="logo">✦ Project Hub</div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav>
+      <button class="active" onclick="showPage('dashboard', this)">⌂ Dashboard</button>
+      <button onclick="showPage('projects', this)">▣ My Projects</button>
+      <button onclick="showPage('notes', this)">▤ My Notes</button>
+      <button onclick="showPage('future', this)">✧ Future Projects</button>
+
+      <div class="nav-label">COMMUNITY</div>
+      <button onclick="showPage('community', this)">◈ Announcements</button>
+    </nav>
+  </aside>
+
+  <main>
+
+    <section id="dashboard" class="section active">
+      <div class="top">
+        <h1>Dashboard</h1>
+        <p>Your creative workspace, all in one place.</p>
+      </div>
+
+      <div class="welcome">
+        <h2>Welcome to <span class="purple">Project Hub.</span></h2>
+        <p>Your ideas. Your projects. Your workspace.</p>
+      </div>
+
+      <h2>Your workspace</h2>
+
+      <div class="cards">
+        <div class="card">
+          <h3>▣ My Projects</h3>
+          <p>Manage your current projects and keep track of your progress.</p>
+        </div>
+
+        <div class="card">
+          <h3>▤ My Notes</h3>
+          <p>Keep your thoughts, plans and important information organised.</p>
+        </div>
+
+        <div class="card">
+          <h3>✧ Future Projects</h3>
+          <p>Store ideas and projects you'd like to work on in the future.</p>
+        </div>
+
+        <div class="card">
+          <h3>◈ Community</h3>
+          <p>See announcements and updates from the Project Hub owner.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <div class="top">
+        <h1>My Projects</h1>
+        <p>Your personal project workspace.</p>
+      </div>
+      <div class="card">
+        <h3>Your projects will appear here.</h3>
+        <p>We'll add project creation and editing next.</p>
+      </div>
+    </section>
+
+    <section id="notes" class="section">
+      <div class="top">
+        <h1>My Notes</h1>
+        <p>Your personal notes and planning space.</p>
+      </div>
+      <div class="card">
+        <h3>Your notes will appear here.</h3>
+        <p>We'll build your notes editor soon.</p>
+      </div>
+    </section>
+
+    <section id="future" class="section">
+      <div class="top">
+        <h1>Future Projects</h1>
+        <p>Ideas for what's coming next.</p>
+      </div>
+      <div class="card">
+        <h3>Your future projects will appear here.</h3>
+        <p>Keep all your upcoming ideas organised.</p>
+      </div>
+    </section>
+
+    <section id="community" class="section">
+      <div class="top">
+        <h1>Community</h1>
+        <p>Announcements and updates for everyone.</p>
+      </div>
+      <div class="card">
+        <h3>Welcome to Project Hub!</h3>
+        <p>Community announcements will appear here.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    function showPage(page, button) {
+      document.querySelectorAll('.section').forEach(section => {
+        section.classList.remove('active');
+      });
+
+      document.getElementById(page).classList.add('active');
+
+      document.querySelectorAll('nav button').forEach(item => {
+        item.classList.remove('active');
+      });
+
+      button.classList.add('active');
+    }
+  </script>
+
+</body>
+</html>
+
