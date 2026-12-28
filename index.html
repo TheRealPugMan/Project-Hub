@@ -7,166 +7,621 @@
 <title>Project Hub</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root {
+  --bg:#0c0b12; --panel:#171521; --panel2:#201d2d;
+  --text:#f5f2ff; --muted:#aaa4bc; --accent:#9565ed;
+  --accent2:#7044c8; --border:#302b40; --danger:#e45d70;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#101014;color:#f3f0f8;font-family:Arial,sans-serif;min-height:100vh}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-#auth{max-width:410px;margin:10vh auto;padding:30px;background:#1b1922;border:1px solid #49335e;border-radius:16px}
-h1{color:#bb8aff}
-input{width:100%;padding:13px;margin:9px 0;background:#101014;color:white;border:1px solid #49335e;border-radius:8px}
-.primary{width:100%;padding:13px;background:#9b65d5;color:white;border:0;border-radius:8px;margin-top:12px}
-.switch{background:none;border:0;color:#bb8aff;margin-top:16px}
-#app{display:flex;min-height:100vh}
-aside{width:235px;padding:25px;background:#17151e;border-right:1px solid #30283d}
-.logo{font-size:23px;font-weight:bold;color:#bb8aff;margin-bottom:35px}
-nav button{display:block;width:100%;text-align:left;padding:13px;background:none;border:0;color:#c5bfce;border-radius:8px;margin:5px 0}
-nav button.active,nav button:hover{background:#30223f;color:#c69aff}
-main{padding:40px;flex:1;min-width:0}
-.card{background:#1b1922;border:1px solid #30283d;border-radius:13px;padding:22px;margin-top:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-p{color:#aaa2b4;line-height:1.6}
-#message{color:#d3b5ff;margin-top:15px}
-@media(max-width:650px){#app{flex-direction:column}aside{width:100%}main{padding:22px}}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(430px,100%);background:var(--panel);padding:32px;border:1px solid var(--border);border-radius:20px}
+.brand{font-size:28px;font-weight:800;letter-spacing:-1px}
+.brand span{color:var(--accent)}
+.field{display:grid;gap:7px;margin:15px 0}
+input,textarea,select{width:100%;padding:12px 13px;background:#100e18;border:1px solid var(--border);border-radius:9px;color:var(--text);outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{min-height:110px;resize:vertical}
+.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:white;font-weight:650}
+.btn:hover{filter:brightness(1.12)}
+.btn.secondary{background:var(--panel2);border:1px solid var(--border)}
+.btn.danger{background:#642d3b}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.auth-switch{color:#c3aaff;cursor:pointer;background:none;border:0;padding:0}
+#app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#111019;border-right:1px solid var(--border);padding:24px 15px;display:flex;flex-direction:column;z-index:5}
+.sidebar .brand{padding:0 10px 28px}
+.nav-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.5px;padding:14px 11px 7px}
+.nav-btn{display:flex;width:100%;text-align:left;padding:11px;border:0;background:transparent;color:#c8c2d5;border-radius:9px;margin:2px 0}
+.nav-btn:hover,.nav-btn.active{background:#292238;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--accent)}
+.sidebar-bottom{margin-top:auto}
+.main{margin-left:245px;padding:30px;max-width:1500px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:28px}
+h1{font-size:29px;margin:0 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:16px;margin:0 0 9px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:19px;margin-bottom:15px;min-width:0}
+.stat{font-size:30px;font-weight:800;margin-top:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.actions{display:flex;gap:7px;flex-wrap:wrap}
+.item{border-top:1px solid var(--border);padding:15px 0}
+.item:first-child{border-top:0}
+.item p{white-space:pre-wrap;overflow-wrap:anywhere}
+.tag{display:inline-block;border:1px solid var(--border);border-radius:20px;padding:4px 9px;font-size:11px;color:#c9b5ff}
+.notice{padding:12px 14px;background:#211c30;border:1px solid #49366d;border-radius:10px;margin:12px 0;color:#ded2ff}
+.error{background:#321b25;border-color:#71384a;color:#ffc4ce}
+.success{background:#173026;border-color:#285f45;color:#b6f1cf}
+.section-content{white-space:pre-wrap;overflow-wrap:anywhere}
+.section-image{max-width:100%;max-height:420px;object-fit:contain;border-radius:12px;margin-top:10px}
+.page-section{padding:17px 0;border-bottom:1px solid var(--border)}
+.mobile-menu{display:none}
+footer{color:var(--muted);font-size:12px;margin-top:30px}
+@media(max-width:800px){
+ .sidebar{width:100%;height:auto;position:relative;inset:auto;padding:12px}
+ .sidebar .brand{padding:5px 8px 12px}
+ .nav-area{display:flex;overflow-x:auto;gap:4px}
+ .nav-label{display:none}
+ .nav-btn{white-space:nowrap;width:auto}
+ .sidebar-bottom{display:none}
+ .main{margin:0;padding:19px}
+ .topbar{align-items:flex-start}
+}
 </style>
 </head>
 <body>
 
-<div id="auth">
-<h1>✦ Project Hub</h1>
-<p id="authDescription">Welcome back. Sign in to your workspace.</p>
-<form id="authForm">
-<input id="email" type="email" placeholder="Email address" required>
-<input id="password" type="password" placeholder="Password (at least 8 characters)" minlength="8" required>
-<button class="primary" id="submitButton">Sign in</button>
-</form>
-<button class="switch" id="switchMode">Need an account? Sign up</button>
-<p id="message" role="status"></p>
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="brand">Project <span>Hub</span></div>
+    <p class="muted">Your workspace. Your projects. Your ideas.</p>
+    <div id="authMessage" class="notice hidden"></div>
+    <form id="authForm">
+      <div class="field"><label>Email address</label><input id="authEmail" type="email" required autocomplete="email"></div>
+      <div class="field"><label>Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+      <button class="btn full" id="authSubmit">Log in</button>
+    </form>
+    <p class="small muted" id="authToggleText">Don't have an account? <button class="auth-switch" id="authToggle">Sign up</button></p>
+  </div>
 </div>
 
 <div id="app" class="hidden">
-<aside>
-<div class="logo">✦ Project Hub</div>
-<nav>
-<button class="active" data-page="dashboard">⌂ Dashboard</button>
-<button data-page="projects">▣ My Projects</button>
-<button data-page="notes">▤ My Notes</button>
-<button data-page="future">✧ Future Projects</button>
-<button data-page="community">◈ Community</button>
-</nav>
-<button class="switch" id="logout">Log out</button>
-</aside>
-<main>
-<section id="dashboard" class="page">
-<h1>Dashboard</h1>
-<p>Welcome to your creative workspace.</p>
-<div class="card"><h2>Welcome to Project Hub.</h2><p>Your ideas. Your projects. Your workspace.</p></div>
-<div class="grid">
-<div class="card"><h3>My Projects</h3><p>Your personal project workspace.</p></div>
-<div class="card"><h3>My Notes</h3><p>Your thoughts and plans.</p></div>
-<div class="card"><h3>Future Projects</h3><p>Your ideas for the future.</p></div>
-<div class="card"><h3>Community</h3><p>Updates and announcements.</p></div>
-</div>
-</section>
-<section id="projects" class="page hidden"><h1>My Projects</h1><p>Your private projects will appear here.</p></section>
-<section id="notes" class="page hidden"><h1>My Notes</h1><p>Your private notes will appear here.</p></section>
-<section id="future" class="page hidden"><h1>Future Projects</h1><p>Your future ideas will appear here.</p></section>
-<section id="community" class="page hidden"><h1>Community</h1><p>Community announcements will appear here.</p></section>
-</main>
+  <aside class="sidebar">
+    <div class="brand">Project <span>Hub</span></div>
+    <div class="nav-area">
+      <div>
+        <div class="nav-label">Workspace</div>
+        <button class="nav-btn active" data-page="dashboard">⌂ &nbsp; Dashboard</button>
+        <button class="nav-btn" data-page="projects">▦ &nbsp; My Projects</button>
+        <button class="nav-btn" data-page="notes">▤ &nbsp; My Notes</button>
+        <button class="nav-btn" data-page="future">✧ &nbsp; Future Projects</button>
+        <div class="nav-label">Community</div>
+        <button class="nav-btn" data-page="community">◉ &nbsp; Announcements</button>
+        <div class="nav-label">Website</div>
+        <button class="nav-btn" data-page="pages">▣ &nbsp; Website Pages</button>
+        <button class="nav-btn hidden" id="studioNav" data-page="studio">⚙ &nbsp; Project Hub Studio</button>
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="muted small" id="userEmail"></div>
+      <button class="nav-btn" data-page="profile">◉ &nbsp; My Profile</button>
+      <button class="nav-btn" id="logoutBtn">↪ &nbsp; Log out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="pageSubtitle">Welcome to your Project Hub.</div></div>
+      <div class="tag" id="roleTag">MEMBER</div>
+    </div>
+    <div id="globalMessage" class="notice hidden"></div>
+    <div id="pageContent"></div>
+    <footer>Project Hub · Built for creating things together.</footer>
+  </main>
 </div>
 
 <script>
+/* -------------------------------------------------------
+   PROJECT HUB CONFIGURATION
+------------------------------------------------------- */
 const SUPABASE_URL = "https://cxahkndnnrbrczfxkyvn.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Hyv9sWA7p9umH2AO3dOpDw_vz9yWpX0";
-
+const SITE_URL = "https://therealpugman.github.io/Project-Hub/";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-let isSignup = false;
+let currentUser = null;
+let isOwner = false;
+let currentPage = "dashboard";
+let authMode = "login";
+let currentStudioPage = null;
+let cachedPages = [];
 
-const authForm = document.getElementById("authForm");
-const message = document.getElementById("message");
-
-document.getElementById("switchMode").addEventListener("click", () => {
-  isSignup = !isSignup;
-  document.getElementById("authDescription").textContent =
-    isSignup ? "Create your Project Hub account." : "Welcome back. Sign in to your workspace.";
-  document.getElementById("submitButton").textContent =
-    isSignup ? "Create account" : "Sign in";
-  document.getElementById("switchMode").textContent =
-    isSignup ? "Already have an account? Sign in" : "Need an account? Sign up";
-  message.textContent = "";
-});
-
-authForm.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  message.textContent = "Please wait...";
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-
+/* -------------------------------------------------------
+   SMALL HELPERS
+------------------------------------------------------- */
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const safeUrl = value => {
   try {
-    const result = isSignup
-      ? await db.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: "https://therealpugman.github.io/Project-Hub/"
-  }
-})
-      : await db.auth.signInWithPassword({email, password});
+    const url = new URL(value, location.href);
+    return ["http:","https:"].includes(url.protocol) ? url.href : "#";
+  } catch { return "#"; }
+};
+function message(text, type="notice", target="globalMessage") {
+  const el = $(target);
+  el.textContent = text;
+  el.className = "notice " + type;
+  el.classList.remove("hidden");
+}
+function clearMessage(target="globalMessage") {
+  $(target).classList.add("hidden");
+}
+function showPage(title, subtitle, html) {
+  $("pageTitle").textContent = title;
+  $("pageSubtitle").textContent = subtitle || "";
+  $("pageContent").innerHTML = html;
+  clearMessage();
+  document.querySelectorAll(".nav-btn[data-page]").forEach(b =>
+    b.classList.toggle("active", b.dataset.page === currentPage)
+  );
+}
+function formDialog(title, fields, submitLabel="Save") {
+  const html = fields.map(f => `
+    <div class="field">
+      <label>${escapeHTML(f.label)}</label>
+      ${f.type === "textarea"
+        ? `<textarea id="dlg_${f.id}" placeholder="${escapeHTML(f.placeholder||"")}">${escapeHTML(f.value||"")}</textarea>`
+        : `<input id="dlg_${f.id}" type="${f.type||"text"}" value="${escapeHTML(f.value||"")}" placeholder="${escapeHTML(f.placeholder||"")}">`}
+    </div>`).join("");
+  return new Promise(resolve => {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "position:fixed;inset:0;background:#000b;z-index:20;display:grid;place-items:center;padding:18px";
+    wrap.innerHTML = `<div class="card" style="width:min(520px,100%);max-height:90vh;overflow:auto">
+      <h2>${escapeHTML(title)}</h2>${html}
+      <div class="actions"><button class="btn" id="dlgSave">${escapeHTML(submitLabel)}</button><button class="btn secondary" id="dlgCancel">Cancel</button></div>
+    </div>`;
+    document.body.appendChild(wrap);
+    wrap.querySelector("#dlgCancel").onclick = () => {wrap.remove();resolve(null)};
+    wrap.querySelector("#dlgSave").onclick = () => {
+      const result = {};
+      fields.forEach(f => result[f.id] = wrap.querySelector("#dlg_"+f.id).value.trim());
+      wrap.remove(); resolve(result);
+    };
+  });
+}
+async function runQuery(query, successText) {
+  const {error} = await query;
+  if(error) { message(error.message, "error"); return false; }
+  if(successText) message(successText, "success");
+  return true;
+}
+function itemCard(title, description, buttons="") {
+  return `<div class="item"><div class="row"><h3>${escapeHTML(title)}</h3><div class="actions">${buttons}</div></div><p class="muted">${escapeHTML(description||"")}</p></div>`;
+}
+function actionButton(label, action, id, style="secondary") {
+  return `<button class="btn ${style}" data-action="${action}" data-id="${escapeHTML(id)}">${escapeHTML(label)}</button>`;
+}
+async function fetchRows(table, order="created_at") {
+  let query = db.from(table).select("*");
+  if(order) query = query.order(order,{ascending:false});
+  const {data,error} = await query;
+  if(error) throw error;
+  return data || [];
+}
 
-    if (result.error) throw result.error;
-
-    if (isSignup && !result.data.session) {
-      message.textContent = "Account created! Check your email to confirm your account, then sign in.";
-      return;
+/* -------------------------------------------------------
+   AUTHENTICATION
+------------------------------------------------------- */
+function authMessage(text, type="notice") {
+  $("authMessage").textContent = text;
+  $("authMessage").className = "notice " + type;
+}
+function setAuthMode(mode) {
+  authMode = mode;
+  $("authSubmit").textContent = mode === "login" ? "Log in" : "Create account";
+  $("authToggleText").innerHTML = mode === "login"
+    ? `Don't have an account? <button class="auth-switch" id="authToggle">Sign up</button>`
+    : `Already have an account? <button class="auth-switch" id="authToggle">Log in</button>`;
+  $("authToggle").onclick = () => setAuthMode(authMode === "login" ? "signup" : "login");
+}
+$("authToggle").onclick = () => setAuthMode("signup");
+$("authForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const email = $("authEmail").value.trim();
+  const password = $("authPassword").value;
+  $("authSubmit").disabled = true;
+  $("authSubmit").textContent = "Please wait...";
+  try {
+    if(authMode === "signup") {
+      const {data,error} = await db.auth.signUp({
+        email,password,
+        options:{emailRedirectTo:SITE_URL}
+      });
+      if(error) throw error;
+      if(!data.session) authMessage("Account created! Check your email for a confirmation link. Then return here and log in.","success");
+      else authMessage("Account created successfully.","success");
+    } else {
+      const {error} = await db.auth.signInWithPassword({email,password});
+      if(error) throw error;
     }
-
-    await showApp();
-  } catch (error) {
-    message.textContent = error.message;
+  } catch(err) {
+    authMessage(err.message,"error");
+  } finally {
+    $("authSubmit").disabled = false;
+    $("authSubmit").textContent = authMode === "login" ? "Log in" : "Create account";
   }
 });
-
-async function showApp() {
-  const {data, error} = await db.auth.getSession();
-  if (error) {
-    message.textContent = error.message;
-    return;
+$("logoutBtn").onclick = async () => { await db.auth.signOut(); };
+async function startApp(user) {
+  currentUser = user;
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("userEmail").textContent = user.email || "Signed in";
+  $("roleTag").textContent = "MEMBER";
+  isOwner = false;
+  try {
+    const {data,error} = await db.rpc("is_owner");
+    if(!error && data === true) isOwner = true;
+  } catch(e) {}
+  if(isOwner) {
+    $("roleTag").textContent = "OWNER";
+    $("studioNav").classList.remove("hidden");
+  } else {
+    $("studioNav").classList.add("hidden");
   }
+  await loadAppearance();
+  navigate("dashboard");
+}
+db.auth.onAuthStateChange((event,session) => {
+  if(session?.user) {
+    setTimeout(() => startApp(session.user),0);
+  } else if(event === "SIGNED_OUT") {
+    currentUser = null;
+    $("app").classList.add("hidden");
+    $("authScreen").classList.remove("hidden");
+  }
+});
+(async () => {
+  const {data} = await db.auth.getSession();
+  if(data.session?.user) await startApp(data.session.user);
+})();
 
-  if (data.session) {
-    document.getElementById("auth").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
+/* -------------------------------------------------------
+   NAVIGATION
+------------------------------------------------------- */
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+  button.addEventListener("click", () => navigate(button.dataset.page));
+});
+async function navigate(page) {
+  if(page === "studio" && !isOwner) return message("Owner access is required.","error");
+  currentPage = page;
+  if(page === "dashboard") return renderDashboard();
+  if(page === "projects") return renderCollection("projects","My Projects","Create and manage your projects.","description");
+  if(page === "notes") return renderCollection("project_notes","My Notes","Your private notes and ideas.","content");
+  if(page === "future") return renderCollection("future_projects","Future Projects","Things you plan to create.","description");
+  if(page === "community") return renderCommunity();
+  if(page === "pages") return renderPages();
+  if(page === "studio") return renderStudio();
+  if(page === "profile") return renderProfile();
+}
+
+/* -------------------------------------------------------
+   DASHBOARD AND PRIVATE COLLECTIONS
+------------------------------------------------------- */
+async function renderDashboard() {
+  showPage("Dashboard","Welcome back to your workspace.",`<div class="grid">
+    <div class="card"><div class="muted">My projects</div><div class="stat" id="statProjects">—</div></div>
+    <div class="card"><div class="muted">My notes</div><div class="stat" id="statNotes">—</div></div>
+    <div class="card"><div class="muted">Future projects</div><div class="stat" id="statFuture">—</div></div>
+  </div>
+  <div class="card"><h2>Welcome to Project Hub</h2><p class="muted">A place to organise your projects, write ideas and build things together.</p>
+  <div class="actions"><button class="btn" onclick="navigate('projects')">View projects</button><button class="btn secondary" onclick="navigate('notes')">Open notes</button></div></div>
+  <div class="card"><h2>Recent announcements</h2><div id="recentAnnouncements" class="muted">Loading...</div></div>`);
+  for(const [table,id] of [["projects","statProjects"],["project_notes","statNotes"],["future_projects","statFuture"]]) {
+    const {count,error} = await db.from(table).select("*",{count:"exact",head:true}).eq("user_id",currentUser.id);
+    $(id).textContent = error ? "—" : count;
+  }
+  try {
+    const rows = await fetchRows("announcements");
+    $("recentAnnouncements").innerHTML = rows.slice(0,3).map(a=>itemCard(a.title,a.content)).join("") || "No announcements yet.";
+  } catch(e) { $("recentAnnouncements").textContent = e.message; }
+}
+async function renderCollection(table,title,subtitle,descriptionField) {
+  showPage(title,subtitle,`<div class="row" style="margin-bottom:15px"><span class="muted small">Only you can see your entries.</span><button class="btn" id="addItem">+ Create new</button></div><div class="card" id="collectionList">Loading...</div>`);
+  $("addItem").onclick = () => createCollectionItem(table,title,descriptionField);
+  try {
+    const {data,error} = await db.from(table).select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});
+    if(error) throw error;
+    $("collectionList").innerHTML = data.length ? data.map(row => itemCard(
+      row.title || "Untitled",row[descriptionField] || "",
+      actionButton("Edit","edit-item",row.id)+actionButton("Delete","delete-item",row.id,"danger")
+    )).join("") : `<p class="muted">Nothing here yet. Create your first entry!</p>`;
+    $("collectionList").querySelectorAll("[data-action]").forEach(btn => {
+      btn.onclick = () => handleCollectionAction(table,title,descriptionField,btn.dataset.action,btn.dataset.id);
+    });
+  } catch(e) { $("collectionList").innerHTML = `<div class="notice error">${escapeHTML(e.message)}</div>`; }
+}
+async function createCollectionItem(table,title,descriptionField) {
+  const values = await formDialog("Create "+title,[{id:"title",label:"Title"},{id:"description",label:"Description",type:"textarea"}]);
+  if(!values || !values.title) return;
+  const payload = {user_id:currentUser.id,title:values.title,[descriptionField]:values.description};
+  const ok = await runQuery(db.from(table).insert(payload),"Created successfully!");
+  if(ok) navigate(currentPage);
+}
+async function handleCollectionAction(table,title,field,action,id) {
+  if(action === "delete-item") {
+    if(!confirm("Delete this entry permanently?")) return;
+    const ok = await runQuery(db.from(table).delete().eq("id",id).eq("user_id",currentUser.id),"Deleted.");
+    if(ok) navigate(currentPage);
+  } else {
+    const {data,error} = await db.from(table).select("*").eq("id",id).eq("user_id",currentUser.id).single();
+    if(error) return message(error.message,"error");
+    const values = await formDialog("Edit entry",[
+      {id:"title",label:"Title",value:data.title},
+      {id:"description",label:"Description",type:"textarea",value:data[field]}
+    ]);
+    if(!values) return;
+    const ok = await runQuery(db.from(table).update({title:values.title,[field]:values.description}).eq("id",id).eq("user_id",currentUser.id),"Updated.");
+    if(ok) navigate(currentPage);
   }
 }
 
-document.getElementById("logout").addEventListener("click", async () => {
-  await db.auth.signOut();
-  document.getElementById("app").classList.add("hidden");
-  document.getElementById("auth").classList.remove("hidden");
-  message.textContent = "You've signed out.";
-});
-
-document.querySelectorAll("nav button[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".page").forEach(page => page.classList.add("hidden"));
-    document.getElementById(button.dataset.page).classList.remove("hidden");
-    document.querySelectorAll("nav button").forEach(item => item.classList.remove("active"));
-    button.classList.add("active");
-  });
-});
-
-db.auth.onAuthStateChange((_event, session) => {
-  if (session) {
-    document.getElementById("auth").classList.add("hidden");
-    document.getElementById("app").classList.remove("hidden");
+/* -------------------------------------------------------
+   COMMUNITY ANNOUNCEMENTS
+------------------------------------------------------- */
+async function renderCommunity() {
+  showPage("Community","Updates and announcements for everyone.",`
+    ${isOwner?'<div class="row" style="margin-bottom:15px"><span class="tag">OWNER PUBLISHING ACCESS</span><button class="btn" id="newAnnouncement">+ New announcement</button></div>':''}
+    <div class="card" id="announcementList">Loading announcements...</div>`);
+  if(isOwner) $("newAnnouncement").onclick = createAnnouncement;
+  try {
+    const rows = await fetchRows("announcements");
+    $("announcementList").innerHTML = rows.length ? rows.map(a=>itemCard(
+      a.title,a.content,
+      isOwner ? actionButton("Edit","edit-announcement",a.id)+actionButton("Delete","delete-announcement",a.id,"danger") : ""
+    )).join("") : "<p class='muted'>No announcements have been published.</p>";
+    $("announcementList").querySelectorAll("[data-action]").forEach(b=>b.onclick=()=>announcementAction(b.dataset.action,b.dataset.id));
+  } catch(e) { $("announcementList").innerHTML=`<div class="notice error">${escapeHTML(e.message)}</div>`; }
+}
+async function createAnnouncement() {
+  const v = await formDialog("New announcement",[{id:"title",label:"Title"},{id:"content",label:"Announcement",type:"textarea"}],"Publish");
+  if(!v || !v.title) return;
+  const ok = await runQuery(db.from("announcements").insert({title:v.title,content:v.content,published_by:currentUser.id}),"Announcement published!");
+  if(ok) renderCommunity();
+}
+async function announcementAction(action,id) {
+  if(action === "delete-announcement") {
+    if(!confirm("Delete this announcement?")) return;
+    const ok=await runQuery(db.from("announcements").delete().eq("id",id),"Announcement deleted.");
+    if(ok) renderCommunity();
   } else {
-    document.getElementById("app").classList.add("hidden");
-    document.getElementById("auth").classList.remove("hidden");
+    const {data,error}=await db.from("announcements").select("*").eq("id",id).single();
+    if(error) return message(error.message,"error");
+    const v=await formDialog("Edit announcement",[{id:"title",label:"Title",value:data.title},{id:"content",label:"Content",type:"textarea",value:data.content}]);
+    if(!v) return;
+    const ok=await runQuery(db.from("announcements").update({title:v.title,content:v.content}).eq("id",id),"Announcement updated.");
+    if(ok) renderCommunity();
   }
-});
+}
 
-showApp();
+/* -------------------------------------------------------
+   PUBLIC WEBSITE PAGES
+------------------------------------------------------- */
+async function renderPages() {
+  showPage("Website Pages","Published pages from the shared Project Hub website.",`<div class="card" id="publicPages">Loading pages...</div>`);
+  try {
+    const {data,error}=await db.from("hub_pages").select("*").eq("is_published",true).order("created_at");
+    if(error) throw error;
+    cachedPages=data||[];
+    $("publicPages").innerHTML=cachedPages.length ? cachedPages.map(p=>`
+      <div class="item"><div class="row"><h3>${escapeHTML(p.title)}</h3><button class="btn secondary" data-open-page="${escapeHTML(p.id)}">Open page</button></div>
+      <p class="muted">${escapeHTML(p.slug||"")}</p></div>`).join("") : "<p class='muted'>No published pages yet.</p>";
+    $("publicPages").querySelectorAll("[data-open-page]").forEach(b=>b.onclick=()=>openPublicPage(b.dataset.openPage));
+  } catch(e) { $("publicPages").innerHTML=`<div class="notice error">${escapeHTML(e.message)}</div>`; }
+}
+async function openPublicPage(id) {
+  const page=cachedPages.find(p=>p.id===id);
+  if(!page) return;
+  const {data,error}=await db.from("hub_sections").select("*").eq("page_id",id).order("sort_order");
+  if(error) return message(error.message,"error");
+  showPage(page.title,"Shared Project Hub page.",`<button class="btn secondary" onclick="navigate('pages')">← Back to pages</button><div class="card" style="margin-top:15px">${(data||[]).map(renderSection).join("")||"This page has no sections yet."}</div>`);
+}
+function renderSection(s) {
+  const c=s.content||{};
+  if(s.section_type==="heading") return `<div class="page-section"><h2>${escapeHTML(c.text||"")}</h2></div>`;
+  if(s.section_type==="text") return `<div class="page-section section-content">${escapeHTML(c.text||"")}</div>`;
+  if(s.section_type==="image") return `<div class="page-section"><img class="section-image" src="${escapeHTML(safeUrl(c.url||""))}" alt="${escapeHTML(c.alt||"")}" /></div>`;
+  if(s.section_type==="button") return `<div class="page-section"><a class="btn" target="_blank" rel="noopener" href="${escapeHTML(safeUrl(c.url||""))}">${escapeHTML(c.text||"Open link")}</a></div>`;
+  if(s.section_type==="divider") return `<hr style="border:0;border-top:1px solid var(--border);margin:20px 0">`;
+  return `<div class="page-section card"><h3>${escapeHTML(c.title||"")}</h3><p>${escapeHTML(c.text||"")}</p></div>`;
+}
+
+/* -------------------------------------------------------
+   OWNER STUDIO
+------------------------------------------------------- */
+async function renderStudio() {
+  if(!isOwner) return;
+  showPage("Project Hub Studio","Build and customise your shared website without coding.",`
+    <div class="grid">
+      <div class="card"><h2>Website pages</h2><p class="muted">Create pages and arrange content sections.</p><button class="btn" id="createPage">+ Create page</button></div>
+      <div class="card"><h2>Appearance</h2><p class="muted">Change your shared website colours.</p><button class="btn secondary" id="appearanceBtn">Customise appearance</button></div>
+      <div class="card"><h2>Media library</h2><p class="muted">Upload images for your website.</p><input id="mediaUpload" type="file" accept="image/*"><div id="mediaResult" class="small muted"></div></div>
+    </div>
+    <div class="card"><h2>Your pages</h2><div id="studioPages">Loading...</div></div>
+  `);
+  $("createPage").onclick=createPage;
+  $("appearanceBtn").onclick=editAppearance;
+  $("mediaUpload").onchange=uploadMedia;
+  await loadStudioPages();
+}
+async function loadStudioPages() {
+  const {data,error}=await db.from("hub_pages").select("*").order("created_at",{ascending:false});
+  if(error) { $("studioPages").innerHTML=`<div class="notice error">${escapeHTML(error.message)}</div>`;return; }
+  cachedPages=data||[];
+  $("studioPages").innerHTML=cachedPages.length ? cachedPages.map(p=>`
+    <div class="item"><div class="row"><div><h3>${escapeHTML(p.title)}</h3><span class="tag">${p.is_published?"PUBLISHED":"DRAFT"}</span></div>
+    <div class="actions">
+      <button class="btn secondary" data-edit-page="${escapeHTML(p.id)}">Edit</button>
+      <button class="btn secondary" data-publish-page="${escapeHTML(p.id)}">${p.is_published?"Unpublish":"Publish"}</button>
+      <button class="btn danger" data-delete-page="${escapeHTML(p.id)}">Delete</button>
+    </div></div><p class="muted small">/${escapeHTML(p.slug||"")}</p></div>`).join("") : "<p class='muted'>You haven't created any pages yet.</p>";
+  $("studioPages").querySelectorAll("[data-edit-page]").forEach(b=>b.onclick=()=>editPage(b.dataset.editPage));
+  $("studioPages").querySelectorAll("[data-publish-page]").forEach(b=>b.onclick=()=>togglePublish(b.dataset.publishPage));
+  $("studioPages").querySelectorAll("[data-delete-page]").forEach(b=>b.onclick=()=>deletePage(b.dataset.deletePage));
+}
+async function createPage() {
+  const v=await formDialog("Create a page",[
+    {id:"title",label:"Page title"},
+    {id:"slug",label:"Page URL name",placeholder:"about-us"}
+  ]);
+  if(!v||!v.title||!v.slug) return;
+  const slug=v.slug.toLowerCase().trim().replace(/[^a-z0-9-]+/g,"-").replace(/^-|-$/g,"");
+  const ok=await runQuery(db.from("hub_pages").insert({title:v.title,slug,is_published:false}),"Draft page created.");
+  if(ok) loadStudioPages();
+}
+async function editPage(id) {
+  const page=cachedPages.find(p=>p.id===id);
+  if(!page) return;
+  currentStudioPage=id;
+  const {data,error}=await db.from("hub_sections").select("*").eq("page_id",id).order("sort_order");
+  if(error) return message(error.message,"error");
+  showPage("Editing: "+page.title,"Add and manage your page sections.",`
+    <div class="row" style="margin-bottom:15px">
+      <button class="btn secondary" id="backStudio">← Studio</button>
+      <button class="btn" id="addSection">+ Add section</button>
+    </div>
+    <div class="card"><div id="sectionList">${(data||[]).map((s,i)=>`
+      <div class="item"><div class="row"><div><span class="tag">${escapeHTML(s.section_type)}</span><p>${escapeHTML((s.content||{}).text||(s.content||{}).title||(s.content||{}).url||"Section")}</p></div>
+      <div class="actions"><button class="btn secondary" data-move-up="${s.id}" data-index="${i}">↑</button><button class="btn secondary" data-move-down="${s.id}" data-index="${i}">↓</button><button class="btn secondary" data-edit-section="${s.id}">Edit</button><button class="btn danger" data-delete-section="${s.id}">Delete</button></div></div></div>`).join("")||"<p class='muted'>No sections yet. Add your first one!</p>"}</div></div>`);
+  $("backStudio").onclick=renderStudio;
+  $("addSection").onclick=()=>addSection(id);
+  $("sectionList").querySelectorAll("[data-edit-section]").forEach(b=>b.onclick=()=>editSection(b.dataset.editSection,id));
+  $("sectionList").querySelectorAll("[data-delete-section]").forEach(b=>b.onclick=()=>deleteSection(b.dataset.deleteSection,id));
+  $("sectionList").querySelectorAll("[data-move-up],[data-move-down]").forEach(b=>b.onclick=()=>moveSection(b.dataset.index,b.hasAttribute("data-move-up")?-1:1,id,data||[]));
+}
+async function addSection(pageId) {
+  const v=await formDialog("Add a section",[
+    {id:"type",label:"Section type (heading, text, image, button, panel or divider)",placeholder:"heading"}
+  ]);
+  if(!v||!v.type) return;
+  const type=v.type.toLowerCase();
+  if(!["heading","text","image","button","panel","divider"].includes(type)) return message("Choose heading, text, image, button, panel or divider.","error");
+  const fields=sectionFields(type);
+  const content=type==="divider"?{}:await formDialog("Section content",fields);
+  if(type!=="divider"&&!content) return;
+  const {data:existing}=await db.from("hub_sections").select("sort_order").eq("page_id",pageId).order("sort_order",{ascending:false}).limit(1);
+  const order=existing?.length?(existing[0].sort_order||0)+1:0;
+  const ok=await runQuery(db.from("hub_sections").insert({page_id:pageId,section_type:type,content:content||{},sort_order:order}),"Section added.");
+  if(ok) editPage(pageId);
+}
+function sectionFields(type) {
+  if(type==="heading") return [{id:"text",label:"Heading text"}];
+  if(type==="text") return [{id:"text",label:"Text",type:"textarea"}];
+  if(type==="image") return [{id:"url",label:"Image URL (or upload an image in the Studio)"},{id:"alt",label:"Image description"}];
+  if(type==="button") return [{id:"text",label:"Button label"},{id:"url",label:"Destination URL"}];
+  return [{id:"title",label:"Panel title"},{id:"text",label:"Panel text",type:"textarea"}];
+}
+async function editSection(id,pageId) {
+  const {data,error}=await db.from("hub_sections").select("*").eq("id",id).single();
+  if(error) return message(error.message,"error");
+  const fields=sectionFields(data.section_type).map(f=>({...f,value:(data.content||{})[f.id]||""}));
+  const content=await formDialog("Edit section",fields);
+  if(!content) return;
+  const ok=await runQuery(db.from("hub_sections").update({content}).eq("id",id),"Section updated.");
+  if(ok) editPage(pageId);
+}
+async function deleteSection(id,pageId) {
+  if(!confirm("Delete this section?")) return;
+  const ok=await runQuery(db.from("hub_sections").delete().eq("id",id),"Section deleted.");
+  if(ok) editPage(pageId);
+}
+async function moveSection(index,delta,pageId,sections) {
+  const i=Number(index),j=i+delta;
+  if(j<0||j>=sections.length) return;
+  const a=sections[i],b=sections[j];
+  const ok=await runQuery(
+    db.from("hub_sections").update({sort_order:b.sort_order}).eq("id",a.id)
+  );
+  if(!ok) return;
+  const ok2=await runQuery(db.from("hub_sections").update({sort_order:a.sort_order}).eq("id",b.id));
+  if(ok2) editPage(pageId);
+}
+async function togglePublish(id) {
+  const page=cachedPages.find(p=>p.id===id);
+  if(!page) return;
+  const ok=await runQuery(db.from("hub_pages").update({is_published:!page.is_published,updated_at:new Date().toISOString()}).eq("id",id),page.is_published?"Page unpublished.":"Page published!");
+  if(ok) loadStudioPages();
+}
+async function deletePage(id) {
+  if(!confirm("Delete this page and all its sections?")) return;
+  const sections=await runQuery(db.from("hub_sections").delete().eq("page_id",id));
+  if(!sections) return;
+  const ok=await runQuery(db.from("hub_pages").delete().eq("id",id),"Page deleted.");
+  if(ok) loadStudioPages();
+}
+
+/* -------------------------------------------------------
+   STORAGE AND APPEARANCE
+------------------------------------------------------- */
+async function uploadMedia(e) {
+  const file=e.target.files?.[0];
+  if(!file) return;
+  if(file.size>8*1024*1024) return message("Please choose an image smaller than 8 MB.","error");
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+  const path=`${currentUser.id}/${Date.now()}-${safeName}`;
+  $("mediaResult").textContent="Uploading...";
+  const {error}=await db.storage.from("hub-media").upload(path,file,{upsert:false});
+  if(error) { $("mediaResult").textContent=error.message;return; }
+  const {data}=db.storage.from("hub-media").getPublicUrl(path);
+  $("mediaResult").innerHTML=`Uploaded! Copy this image URL into an image section: <input value="${escapeHTML(data.publicUrl)}" readonly>`;
+}
+async function editAppearance() {
+  const current=JSON.parse(localStorage.getItem("hubAppearance")||"{}");
+  const v=await formDialog("Customise appearance",[
+    {id:"accent",label:"Accent colour (hex)",value:current.accent||"#9565ed"},
+    {id:"background",label:"Background colour (hex)",value:current.background||"#0c0b12"},
+    {id:"panel",label:"Panel colour (hex)",value:current.panel||"#171521"}
+  ]);
+  if(!v) return;
+  for(const key of ["accent","background","panel"]) {
+    if(!/^#[0-9a-fA-F]{6}$/.test(v[key])) return message("Please use valid six-digit hex colours, such as #9565ed.","error");
+  }
+  localStorage.setItem("hubAppearance",JSON.stringify(v));
+  applyAppearance(v);
+  message("Appearance updated on this browser.","success");
+}
+function applyAppearance(v) {
+  if(!v) return;
+  document.documentElement.style.setProperty("--accent",v.accent);
+  document.documentElement.style.setProperty("--bg",v.background);
+  document.documentElement.style.setProperty("--panel",v.panel);
+}
+async function loadAppearance() {
+  try { applyAppearance(JSON.parse(localStorage.getItem("hubAppearance")||"null")); } catch(e) {}
+}
+
+/* -------------------------------------------------------
+   PROFILE
+------------------------------------------------------- */
+function renderProfile() {
+  showPage("My Profile","Your Project Hub account.",`
+    <div class="card"><h2>Account details</h2>
+      <div class="field"><label>Email</label><input value="${escapeHTML(currentUser.email)}" readonly></div>
+      <div class="field"><label>Account ID</label><input value="${escapeHTML(currentUser.id)}" readonly></div>
+      <p class="muted small">Your private workspace is linked to this account.</p>
+      <button class="btn secondary" id="profileLogout">Log out</button>
+    </div>`);
+  $("profileLogout").onclick=()=>db.auth.signOut();
+}
 </script>
 </body>
 </html>
